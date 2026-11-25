@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "ns": {
+          "type": "string",
+          "const": "band-tool"
+        },
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "init"
+        },
+        "config": {
+          "allOf": [
+            {
+              "propertyNames": {
+                "not": {
+                  "enum": ["__proto__"]
+                }
+              }
+            }
+          ],
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "exampleId": {
+          "type": "string"
+        }
+      },
+      "required": ["ns", "v", "type", "config"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "ns": {
+          "type": "string",
+          "const": "band-tool"
+        },
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "action"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string"
+        },
+        "args": {
+          "allOf": [
+            {
+              "propertyNames": {
+                "not": {
+                  "enum": ["__proto__"]
+                }
+              }
+            }
+          ],
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        }
+      },
+      "required": ["ns", "v", "type", "id", "name", "args"],
+      "additionalProperties": false
+    }
+  ]
+}

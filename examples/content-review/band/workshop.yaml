@@ -1,0 +1,59 @@
+# 内容审校工坊：审一份已经有的稿子。一套阶段，四个变体（教案、说明书、小读物、试卷教研）只换清单规则与提示词：
+# 变体在新建项目的表单里选（params/intake.schema.json），规则在 views/checklist/rules.ts，提示词在 band/agent/skills/content-review-variants/。
+# 零缺口：只用官方文字查看器、text-range 锚点、意见、门禁、版本对比；交稿与清单是工坊自带的一个面板插件。
+# 走完一条链最多三个回合：机审一回合、改稿一回合、改稿被打回后最多再补一回合（见 band/agent/instructions.md）。
+icon: genre:classical
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/content-review
+# 新建项目表单「要做什么」框里的示例（走查 B9）：写这句，界面写成「比如「…」」。
+needExample: 审一份三年级上册的数学教案，重点看错别字和口径
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+artifactTypes:
+  source: { label: 原稿 }
+  findings: { label: 问题清单 }
+  final: { label: 定稿, exports: [pdf] }
+roles:
+  author: { label: 作者, permissions: [comment, submit-change, confirm] }
+  editor: { label: 审校, permissions: [comment, submit-change, confirm, approve] }
+workflows:
+  review:
+    stages:
+      intake:
+        label: 收稿
+        type: collect
+        kind: human
+        produces: source
+        params: ./params/intake.schema.json
+        # 建项目表单只记稿子类型与稿名，不算收了稿：有 manuscript.md 的那一版才算做完，
+        # 下游机审等到那时才起回合（走查 B2：以前只交表单就进评审，机审交一份空清单等人批准）。
+        done: { file: manuscript.md }
+      scan:
+        label: 机审
+        type: generate
+        kind: agent
+        onUpstreamChange: regenerate
+        needs: ['intake:source']
+        produces: findings
+        gate: { approveBy: [editor] }
+      revise:
+        label: 改稿
+        type: generate
+        kind: agent
+        # 改稿要对着原稿改：只给清单时 agent 拿不到原稿，空手结束被判「还没有产出」
+        needs: ['intake:source', 'scan:findings']
+        produces: final
+        gate: { approveBy: [editor], mode: all }
+views:
+  layout: flow
+  panels:
+    left: [stages, artifacts]
+    right: [intake, checklist, threads, activity, turn-trace]
+  artifactTypes:
+    source: { viewer: text, anchors: [text-range] }
+    findings: { viewer: text, edit: true }
+    final: { viewer: text, anchors: [text-range], edit: true }
+  plugins:
+    - ./views/checklist
+  statusLabels:
+    in_review: 等审校看

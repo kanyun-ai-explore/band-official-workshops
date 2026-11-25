@@ -1,0 +1,11 @@
+{
+  "name": "@analysis/intake",
+  "version": "0.1.0",
+  "private": true,
+  "description": "交数据：上传 csv 或用演示数据",
+  "type": "module",
+  "peerDependencies": {
+    "@kanyun-ai-infra/band-plugin-sdk": "^3.0.0",
+    "@kanyun-ai-infra/band-project": "*"
+  }
+}

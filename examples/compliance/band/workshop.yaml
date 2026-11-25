@@ -1,0 +1,29 @@
+# 营销合规工坊：文案真源在石墨，交付时快照进版本（外部产物，storage: external）；
+# 法务看合规清单（工坊插件）+ 意见栏，文案作者只看意见栏。
+icon: genre:jazz
+artifactTypes:
+  copy: { label: 文案, storage: external }
+roles:
+  legal: { label: 法务, permissions: [comment, submit-change, confirm, approve] }
+  writer: { label: 撰稿, permissions: [comment, submit-change, confirm] }
+workflows:
+  campaign:
+    stages:
+      draft:
+        label: 起草
+        kind: agent
+        produces: copy
+        gate: { approveBy: [legal] }
+views:
+  layout: custom
+  panels: { right: [threads] }
+  artifactTypes:
+    copy: { viewer: external, anchors: [external-block] }
+  roles:
+    legal: { panels: { right: [compliance, threads] } }
+    writer: { panels: { right: [threads] } }
+  plugins:
+    - ./views/compliance
+  statusLabels:
+    in_review: 等法务看
+    stale: 上游改了，要重做

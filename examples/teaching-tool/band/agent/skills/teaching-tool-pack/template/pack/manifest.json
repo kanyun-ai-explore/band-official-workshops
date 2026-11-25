@@ -1,0 +1,18 @@
+{
+  "format": "band-teaching-tool",
+  "formatVersion": 1,
+  "id": "starter-counter",
+  "name": "最小教具模板：数一数",
+  "version": "1.0.0",
+  "description": "模板：一个数字和两条指令（加一、清零），照着改成自己的教具",
+  "entry": "index.html",
+  "configSchema": "config.schema.json",
+  "actions": "actions.yaml",
+  "manual": "使用手册.md",
+  "examples": [
+    { "id": "basic", "title": "从 0 数到 5", "config": "examples/basic/config.json" },
+    { "id": "near-max", "title": "从 2 数到 3", "config": "examples/near-max/config.json" }
+  ],
+  "defaultExample": "basic",
+  "display": { "width": 1280, "height": 720, "fit": "scale", "targets": ["projector", "tablet"] }
+}

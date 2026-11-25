@@ -1,0 +1,48 @@
+# 文档写作工坊：填一张需求表，Rondo 写文稿，主管批；主管批准的这一版就是最终定稿。
+# 主管在原文上提意见、交给 Rondo，Rondo 在同一个 `draft` 上产出新版本，主管批这个新版本；没有意见就批一次完成。
+# 复用内容审校的做法：官方文字查看器、text-range 锚点、意见、门禁、版本对比；没有自带插件，也没有目标仓库。
+# 和审校的区别只在头一步：审校是人交稿再机审，这里是人填需求、agent 生成文稿（多一个 generate 阶段）。
+# 走完一条链最多三个回合：文稿一回合、按意见修改最多再两回合（见 band/agent/instructions.md）。
+# 早先的版本有 `revise` 阶段与 `final` 产物；已装在那些版本上的项目按各自钉住的版本继续跑，新安装只有这里的一个产出阶段：
+# 主管批准的就是定稿，再设一道定稿阶段只是把同一份稿子再批一次。
+icon: genre:classical
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/doc-writing
+# 新建项目表单「要做什么」框里的示例（走查 B9）：写这句，界面写成「比如「…」」。
+needExample: 写一份秋游活动的家长通知，周五下午出发
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+artifactTypes:
+  brief: { label: 需求 }
+  # 文稿只有 Markdown：`pdf` 在纯 Markdown 版本上本来就回落 `md-pdf`（文档样式排版），再声明 `md-pdf`
+  # 只会多一行导出结果相同、缓存键也相同的行，所以只写 `pdf` 与 `docx`。主管批准的这一版就是定稿，导出从它来。
+  draft: { label: 文稿, exports: [pdf, docx] }
+roles:
+  author: { label: 作者, permissions: [comment, submit-change, confirm] }
+  manager: { label: 主管, permissions: [comment, submit-change, confirm, approve] }
+workflows:
+  writing:
+    stages:
+      brief:
+        label: 写需求
+        type: collect
+        kind: human
+        produces: brief
+        params: ./params/brief.schema.json
+      draft:
+        label: 文稿
+        type: generate
+        kind: agent
+        needs: ['brief:brief']
+        produces: draft
+        gate: { approveBy: [manager] }
+views:
+  layout: flow
+  panels:
+    left: [stages, artifacts]
+    right: [threads, activity, turn-trace]
+  artifactTypes:
+    brief: { viewer: text }
+    draft: { viewer: text, anchors: [text-range], edit: true }
+  statusLabels:
+    in_review: 等主管看

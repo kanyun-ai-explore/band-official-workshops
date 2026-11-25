@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>最小教具模板：数一数</title>
+<style>
+  :root { color-scheme: light; }
+  body { margin: 0; font: 16px / 1.5 -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; color: #1f2328; background: #fff; }
+  #tool-root { display: grid; place-items: center; gap: 12px; min-height: 100vh; text-align: center; }
+  h1 { margin: 0; font-size: 32px; }
+  .count { margin: 0; font-size: 120px; font-weight: 700; }
+  .hint { margin: 0; color: #59636e; }
+  button { font-size: 24px; padding: 8px 24px; }
+</style>
+</head>
+<body>
+<main id="tool-root"></main>
+<script>
+/*
+ * 教具运行时：实现 Band 教具包的宿主协议（教具与宿主之间的握手、状态与指令消息），
+ * 教具只写「状态、画面、指令」三样。原样内联进 index.html 的 <script>，不要改协议部分。
+ *
+ *   BandTool.create({
+ *     id, version, defaultExample, defaultConfig,   // 与 manifest、examples/<defaultExample>/config.json 一致
+ *     actions,                                      // actions.yaml 的 instructions（只要 name 与 params），用来校验参数
+ *     validateConfig(config) -> string | null,      // 配置不合法时返回原因
+ *     initialState(config) -> state,                // 键 = actions.yaml 的 state.variables
+ *     render(root, config, state, tool),            // 画首屏；之后状态变了调 tool.set(...)，自己更新画面
+ *     available(state) -> { 指令名: true/false },   // 当前哪些指令满足前置条件
+ *     run: { 指令名(args, state, tool) -> void | Promise },   // 执行；不满足条件 throw tool.fail(code, message)
+ *   })
+ *
+ * tool.set(patch, cause)：合并状态并通知宿主（cause 缺省 "action"；人在画面上直接操作时传 "interaction"）。
+ * tool.state()：当前状态快照。tool.fail(code, message)：造一个业务错误（code 取 actions.yaml 里声明的）。
+ */
+(() => {
+  const NS = "band-tool";
+  const embedded = window.parent !== window;
+
+  function post(msg) {
+    msg.ns = NS;
+    msg.v = 1;
+    if (embedded) window.parent.postMessage(msg, "*");
+  }
+  function clone(v) {
+    return JSON.parse(JSON.stringify(v));
+  }
+  function ToolError(code, message) {
+    this.code = code;
+    this.message = message;
+  }
+
+  function checkArgs(spec, args) {
+    const params = spec.params || [];
+    if (!args || typeof args !== "object" || Array.isArray(args)) return "args 要是对象";
+    for (const k in args) {
+      if (!params.some((p) => p.name === k)) return `多余的参数 ${k}`;
+    }
+    for (let i = 0; i < params.length; i++) {
+      const p = params[i];
+      const v = args[p.name];
+      if (v === undefined) {
+        if (p.required) return `缺少参数 ${p.name}`;
+        continue;
+      }
+      const ok =
+        p.type === "string"
+          ? typeof v === "string"
+          : p.type === "number"
+            ? typeof v === "number" && Number.isFinite(v)
+            : p.type === "integer"
+              ? typeof v === "number" && Math.floor(v) === v
+              : p.type === "boolean"
+                ? typeof v === "boolean"
+                : p.type === "enum"
+                  ? (p.enum || []).indexOf(v) !== -1
+                  : true;
+      if (!ok) return `参数 ${p.name} 类型或取值不对`;
+      if (
+        (p.type === "number" || p.type === "integer") &&
+        ((p.minimum !== undefined && v < p.minimum) || (p.maximum !== undefined && v > p.maximum))
+      )
+        return `参数 ${p.name} 超出范围`;
+    }
+    return null;
+  }
+
+  function create(def) {
+    const root = document.getElementById("tool-root") || document.body;
+    let state = null;
+    let config = null;
+    let ready = false;
+    let exampleId;
+    let queue = Promise.resolve();
+    let generation = 0;
+
+    function availableList() {
+      const a = def.available(state) || {};
+      return def.actions.map((x) => x.name).filter((n) => a[n] === true);
+    }
+    const tool = {
+      state: () => clone(state),
+      set: (patch, cause) => {
+        for (const k in patch) state[k] = patch[k];
+        if (ready)
+          post({
+            type: "stateChanged",
+            state: clone(state),
+            available: availableList(),
+            cause: cause || "action",
+          });
+      },
+      fail: (code, message) => new ToolError(code, message),
+    };
+
+    function start(cfg, exId) {
+      const why = def.validateConfig ? def.validateConfig(cfg) : null;
+      if (why) {
+        post({ type: "error", code: "INVALID_CONFIG", message: String(why) });
+        return;
+      }
+      generation++;
+      ready = false;
+      config = clone(cfg);
+      exampleId = exId;
+      state = def.initialState(config);
+      root.textContent = "";
+      try {
+        def.render(root, config, state, tool);
+      } catch (e) {
+        post({ type: "error", code: "RUNTIME", message: String(e?.message || e) });
+        return;
+      }
+      ready = true;
+      const m = {
+        type: "ready",
+        id: def.id,
+        version: def.version,
+        state: clone(state),
+        available: availableList(),
+      };
+      if (exampleId) m.exampleId = exampleId;
+      post(m);
+    }
+
+    function result(id, err) {
+      const m = {
+        type: "actionResult",
+        id: id,
+        ok: !err,
+        state: clone(state),
+        available: availableList(),
+      };
+      if (err) m.error = err;
+      post(m);
+    }
+
+    function action(id, name, args) {
+      const gen = generation;
+      queue = queue.then(() => {
+        if (!ready) return result(id, { code: "NOT_READY", message: "教具还没启动完成" });
+        const spec = def.actions.filter((x) => x.name === name)[0];
+        const fn = def.run[name];
+        if (!spec || !fn)
+          return result(id, { code: "UNKNOWN_ACTION", message: `没有这条指令：${name}` });
+        const bad = checkArgs(spec, args);
+        if (bad) return result(id, { code: "INVALID_ARGS", message: bad });
+        return Promise.resolve()
+          .then(() => fn(clone(args), clone(state), tool))
+          .then(
+            () => {
+              if (gen === generation) result(id);
+            },
+            (e) => {
+              if (gen !== generation) return;
+              if (e instanceof ToolError) result(id, { code: e.code, message: e.message });
+              else {
+                result(id, { code: "RUNTIME", message: String(e?.message || e) });
+              }
+            },
+          );
+      });
+    }
+
+    window.addEventListener("message", (e) => {
+      if (e.source !== window.parent || !e.data || e.data.ns !== NS || e.data.v !== 1) return;
+      const m = e.data;
+      if (m.type === "init") {
+        initSeen = true;
+        start(m.config || {}, m.exampleId);
+      } else if (m.type === "action") action(String(m.id), String(m.name), m.args || {});
+    });
+    window.addEventListener("error", (e) => {
+      post({ type: "error", code: "RUNTIME", message: String(e.message) });
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      post({
+        type: "error",
+        code: "RUNTIME",
+        message: String(e.reason?.message || e.reason),
+      });
+    });
+
+    let initSeen = false;
+    if (!embedded) start(def.defaultConfig, def.defaultExample);
+    else
+      setTimeout(() => {
+        if (!initSeen) start(def.defaultConfig, def.defaultExample);
+      }, 1000);
+    return tool;
+  }
+
+  window.BandTool = { create: create };
+})();
+</script>
+<script>
+// ===== 教具自己的代码：从这里往下改，上面的运行时原样不动 =====
+// 照教学设计改：DEFAULT_CONFIG（和 examples/<默认示例>/config.json 完全一样）、actions、validateConfig、
+// initialState、render / show、available、run。每条 errors 里声明的错误码都要能从某个示例的某个状态走到（自检会核）。
+(() => {
+  const DEFAULT_CONFIG = { title: "从 0 数到 5", start: 0, max: 5 };
+  let cfg = DEFAULT_CONFIG; // 当前这道题的配置：render 时记下，available / run 里用
+  let view = null; // render 时记下要更新的元素，状态变了调 show()
+
+  function show(st) {
+    view.count.textContent = String(st.count);
+    view.hint.textContent = st.count >= cfg.max ? "数到最大了" : `最多数到 ${cfg.max}`;
+  }
+
+  BandTool.create({
+    id: "starter-counter",
+    version: "1.0.0",
+    defaultExample: "basic",
+    defaultConfig: DEFAULT_CONFIG,
+    // actions.yaml 的 instructions，只要 name 与 params
+    actions: [
+      {
+        name: "add",
+        params: [
+          { name: "step", type: "integer", required: true, minimum: 1, maximum: 5, default: 1 },
+        ],
+      },
+      { name: "reset", params: [] },
+    ],
+    validateConfig: (c) => {
+      if (!c || typeof c !== "object") return "配置要是对象";
+      if (typeof c.title !== "string" || !c.title) return "title 要是文字";
+      if (!Number.isInteger(c.start) || !Number.isInteger(c.max) || c.start > c.max)
+        return "start、max 要是整数且 start 不大于 max";
+      return null;
+    },
+    initialState: (config) => ({ count: config.start }),
+    render: (root, config, st, tool) => {
+      cfg = config;
+      // 可评论的东西都带 data-tool-id：页面内不重复，换题后同一个东西 id 不变
+      root.innerHTML =
+        '<h1 data-tool-id="title"></h1>' +
+        '<p class="count" data-tool-id="count"></p>' +
+        '<p class="hint" data-tool-id="hint"></p>' +
+        '<button type="button" data-tool-id="add-button">加一</button>';
+      root.querySelector("h1").textContent = config.title;
+      view = { count: root.querySelector(".count"), hint: root.querySelector(".hint") };
+      // 学生直接在画面上操作：tool.set(patch, "interaction")
+      root.querySelector("button").addEventListener("click", () => {
+        const cur = tool.state();
+        if (cur.count >= cfg.max) return;
+        tool.set({ count: cur.count + 1 }, "interaction");
+        show(tool.state());
+      });
+      show(st);
+    },
+    // 每条指令现在能不能用；不能用时 run 里要 throw 声明过的错误码
+    available: (st) => ({ add: st.count < cfg.max, reset: true }),
+    run: {
+      add: (args, st, tool) => {
+        if (st.count >= cfg.max) throw tool.fail("AT_MAX", "已经数到最大了");
+        tool.set({ count: Math.min(cfg.max, st.count + args.step) });
+        show(tool.state());
+      },
+      reset: (_args, _st, tool) => {
+        tool.set({ count: cfg.start });
+        show(tool.state());
+      },
+    },
+  });
+})();
+</script>
+</body>
+</html>

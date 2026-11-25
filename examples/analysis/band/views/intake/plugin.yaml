@@ -1,0 +1,12 @@
+# 交数据：收数阶段是 collect，没有官方的交一版入口，工坊自带这个面板。
+# 上传一份 csv，或一键用演示数据，交成「问题与数据」的新版本（ctx.propose.deliver），不依赖任何连接器。
+entry: ./index.ts
+contributes:
+  - slot: "@kanyun-ai-infra/band-project/panels"
+    id: intake
+    title: 交数据
+  # 交数据同时是「收数」阶段的阶段界面：收数的完成条件是交了一版含 data.csv 的（workshop.yaml 的 done），
+  # 没交数据时项目主区直接挂它，不用去右栏找。
+  - slot: "@kanyun-ai-infra/band-project/stage-views"
+    id: intake-stage
+    stage: "intake"

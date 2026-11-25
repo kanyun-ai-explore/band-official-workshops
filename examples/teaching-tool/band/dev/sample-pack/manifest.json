@@ -1,0 +1,22 @@
+{
+  "format": "band-teaching-tool",
+  "formatVersion": 1,
+  "id": "pythagoras-puzzle",
+  "name": "勾股定理拼图",
+  "version": "1.0.0",
+  "description": "四个全等直角三角形放进边长 a+b 的大正方形，换两种摆法对比空出的面积，证明 a² + b² = c²",
+  "entry": "index.html",
+  "configSchema": "config.schema.json",
+  "actions": "actions.yaml",
+  "manual": "使用手册.md",
+  "examples": [
+    {
+      "id": "classic-3-4-5",
+      "title": "直角边 3、4",
+      "config": "examples/classic-3-4-5/config.json"
+    },
+    { "id": "five-12-13", "title": "直角边 5、12", "config": "examples/five-12-13/config.json" }
+  ],
+  "defaultExample": "classic-3-4-5",
+  "display": { "width": 1280, "height": 720, "fit": "scale", "targets": ["projector", "tablet"] }
+}

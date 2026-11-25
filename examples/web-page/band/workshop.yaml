@@ -1,0 +1,34 @@
+requiresInput: true
+# 网页工坊（官方）：一句话需求做一个普通内容页面（活动页、落地页、介绍页这类单页或少量页）。
+# 产物是 HTML/CSS/JS，存 Band 自己的版本（缺省 storage: store），不建仓库、不部署、不带后端和数据库：
+# 用户在 Band 的网页查看器里预览、评论、批准，把产物页分享给人看。
+# 要后端或发布到线上的归带后端与部署的建站工坊（要部署方接好建站服务才有）。
+icon: genre:rock
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/web-page
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+artifactTypes:
+  page: { label: 网页, storage: store, exports: [pdf, png] }
+roles:
+  author: { label: 作者, permissions: [comment, submit-change, confirm] }
+  owner: { label: 负责人, permissions: [comment, submit-change, confirm, approve] }
+workflows:
+  page:
+    stages:
+      make:
+        label: 做网页
+        type: generate
+        kind: agent
+        produces: page
+        gate: { approveBy: [owner] }
+views:
+  layout: flow
+  panels:
+    left: [stages, artifacts]
+    right: [threads, activity, turn-trace]
+  artifactTypes:
+    # 网页查看器直接预览版本里的 index.html；意见落在页面元素上（网页查看器只产 dom 锚点）。
+    page: { viewer: web, anchors: [dom] }
+  statusLabels:
+    in_review: 等负责人看

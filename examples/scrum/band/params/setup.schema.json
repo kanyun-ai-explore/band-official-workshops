@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "team": {
+      "type": "string",
+      "title": "团队",
+      "description": "这条流程服务的团队，全团队共用这一个项目。例如：排课组"
+    },
+    "start": {
+      "type": "string",
+      "title": "第一周从哪天开始",
+      "description": "可选。周一一早开始的那一周，写成 2026-11-09 这样的日期。不写的话，第一张图就叫第 1 周"
+    },
+    "sources": {
+      "type": "string",
+      "title": "进度从哪来",
+      "description": "可选。Rondo 去哪些代码仓库或项目里拉 MR、issue，用分号隔开。例如：GitLab paike/web、paike/api。不写就按成员点选的纠正手工整理"
+    },
+    "topics": {
+      "type": "string",
+      "title": "这季度有哪几件事",
+      "description": "可选。每个 topic 一张卡，一行一条，写完这个季度不做新的也行。例如：结算改版；排课提速"
+    }
+  },
+  "required": ["team"]
+}

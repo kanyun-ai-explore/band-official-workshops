@@ -1,0 +1,23 @@
+# 审校清单与交稿，一个插件两个面板：
+# - 交稿：作者粘贴稿子或选文件，交成原稿的新版本（collect 阶段没有官方的交稿入口，工坊自带）；
+# - 审校清单：按稿子类型（教案、说明书、小读物）的规则即时扫原文，列错别字、口径、事实、缺失项，
+#   点一项在原文那几个字上开线程。规则在 rules.ts，换变体只改规则，不改面板。
+entry: ./index.ts
+activation: [project]
+# 交稿面板以 `ctx.plugin` 和服务 id `intake` 拼出服务全名：同一屏上的两份交稿面板
+# （主区的阶段界面 + 右栏面板）共用一份草稿与状态行，贴在哪一份、点哪一份的「交稿」都交同一份稿子。
+# 用 `find` 不用 `get`：宿主没提供这份服务时 `find` 返回 `undefined`，插件退回本份自己的状态（回退路径靠它成立）。
+provides:
+  intake: { scope: project }
+contributes:
+  - slot: "@kanyun-ai-infra/band-project/panels"
+    id: intake
+    title: 交稿
+  - slot: "@kanyun-ai-infra/band-project/panels"
+    id: checklist
+    title: 审校清单
+  # 交稿同时是「收稿」阶段的阶段界面：收稿的完成条件是交了一版含稿子的（workshop.yaml 的 done），
+  # 没交稿时项目主区直接挂它（走查 B2：以前只在右栏第二个标签里，不好找）。
+  - slot: "@kanyun-ai-infra/band-project/stage-views"
+    id: intake-stage
+    stage: "intake"

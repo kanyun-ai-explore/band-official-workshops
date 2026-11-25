@@ -1,0 +1,343 @@
+/* 网页工坊页面骨架的公共样式：build.py 原样嵌进每一页的 <head>。改配色用 --primary / --accent，不在正文写死色值。 */
+:root {
+  --primary: #2b59c3;
+  --accent: #e8833a;
+  --ink: #1d2330;
+  --ink-2: #4a5263;
+  --ink-3: #7a8294;
+  --line: #e3e6ec;
+  --bg: #ffffff;
+  --bg-2: #f6f7f9;
+  --primary-soft: color-mix(in srgb, var(--primary) 10%, var(--bg));
+  --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  --radius: 0.75rem;
+  --wrap: 68rem;
+  color-scheme: light;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+img,
+svg {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+a {
+  color: var(--primary);
+}
+h1,
+h2,
+h3 {
+  line-height: 1.3;
+  margin: 0 0 0.5em;
+  color: var(--ink);
+}
+h1 {
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  letter-spacing: 0.01em;
+}
+h2 {
+  font-size: clamp(1.35rem, 3.4vw, 1.75rem);
+}
+h3 {
+  font-size: 1.125rem;
+}
+p {
+  margin: 0 0 0.75em;
+}
+.wrap {
+  width: min(100% - 2.5rem, var(--wrap));
+  margin-inline: auto;
+}
+
+/* 首屏：.hero > .wrap > .eyebrow + h1 + .lead + .actions；加 .hero.dark 用主色铺底 */
+.hero {
+  padding: clamp(3rem, 9vw, 6rem) 0 clamp(2.5rem, 7vw, 4.5rem);
+  background: linear-gradient(160deg, var(--primary-soft), var(--bg) 70%);
+}
+.hero.dark {
+  background: linear-gradient(150deg, var(--primary), color-mix(in srgb, var(--primary) 70%, #000));
+}
+.hero.dark,
+.hero.dark h1,
+.hero.dark .lead {
+  color: #fff;
+}
+.hero.dark .eyebrow {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+.eyebrow {
+  display: inline-block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 0.2em 0.85em;
+  margin-bottom: 1rem;
+}
+.lead {
+  font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+  color: var(--ink-2);
+  max-width: 40em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border: 0;
+  font-size: 1rem;
+  cursor: pointer;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--primary);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.hero.dark .btn.ghost {
+  color: #fff;
+}
+
+/* 内容段：section.section > .wrap > h2 + .section-lead + 内容；.section.alt 换浅灰底，相邻两段交替 */
+.section {
+  padding: clamp(2.5rem, 7vw, 4.5rem) 0;
+}
+.section.alt {
+  background: var(--bg-2);
+}
+.section-lead {
+  color: var(--ink-2);
+  max-width: 42em;
+  margin-bottom: 1.75rem;
+}
+
+/* 卡片网格：.grid > .card（h3 + p + .meta），窄屏一列、宽屏自动排列；.grid.two 固定两列上限 */
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.grid.two {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.25rem 1rem;
+}
+.section.alt .card {
+  border-color: transparent;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+.card .icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.6rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.75rem;
+}
+.card .icon svg {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+.meta {
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+.price {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* 信息清单（时间、地点、对象……）：dl.info > div > dt + dd */
+.info {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  margin: 0;
+}
+.info > div {
+  background: var(--bg);
+  border-left: 3px solid var(--primary);
+  padding: 0.6rem 1rem;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.info dt {
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+.info dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* 步骤：ol.steps > li（h3 + p），自动编号 */
+.steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 3rem;
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0.1rem;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* 数字条：.stats > .stat（.num + .label） */
+.stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  text-align: center;
+}
+.stat .num {
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.2;
+}
+.stat .label {
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+
+/* 引言、问答、标签、提示 */
+.quote {
+  margin: 0;
+  padding: 1.25rem 1.5rem;
+  background: var(--primary-soft);
+  border-radius: var(--radius);
+}
+.quote cite {
+  display: block;
+  margin-top: 0.5rem;
+  font-style: normal;
+  color: var(--ink-3);
+  font-size: 0.9rem;
+}
+.faq details {
+  border-bottom: 1px solid var(--line);
+  padding: 0.9rem 0;
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.faq details p {
+  margin: 0.5rem 0 0;
+  color: var(--ink-2);
+}
+.tag {
+  display: inline-block;
+  font-size: 0.8rem;
+  padding: 0.1em 0.6em;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: color-mix(in srgb, var(--accent) 70%, #000);
+  margin: 0 0.3rem 0.3rem 0;
+}
+.note {
+  font-size: 0.8rem;
+  color: var(--ink-3);
+  font-weight: 400;
+}
+
+/* 行动条：.cta > .wrap > h2 + p + .actions */
+.cta {
+  padding: clamp(2.5rem, 7vw, 4rem) 0;
+  background: var(--primary);
+  color: #fff;
+  text-align: center;
+}
+.cta h2,
+.cta p {
+  color: #fff;
+}
+.cta .actions {
+  justify-content: center;
+}
+
+/* 表单（只画样子，不会真的收数据） */
+.form {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 28rem;
+}
+.form label {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.form input,
+.form select,
+.form textarea {
+  font: inherit;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* 页脚：footer.site > .wrap */
+footer.site {
+  padding: 2rem 0 2.5rem;
+  background: var(--bg-2);
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+footer.site p {
+  margin: 0.2rem 0;
+}

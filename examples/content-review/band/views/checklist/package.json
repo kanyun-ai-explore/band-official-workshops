@@ -1,0 +1,11 @@
+{
+  "name": "@content-review/checklist",
+  "version": "0.1.0",
+  "private": true,
+  "description": "审校清单与交稿",
+  "type": "module",
+  "peerDependencies": {
+    "@kanyun-ai-infra/band-plugin-sdk": "^3.0.0",
+    "@kanyun-ai-infra/band-project": "*"
+  }
+}

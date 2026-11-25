@@ -1,0 +1,53 @@
+# 功能覆盖示例工坊：为 testing 的走查一次备齐联调形状——
+#   新建项目参数表单（intake 的 params；formTarget 只认第一个没有 needs 的人工阶段）、
+#   external 产物（doc：docz 版本导入入口要求 storage=external）、
+#   confirmBy: author（draft 上的意见由提意见的人确认）、
+#   带截止时间的外部执行阶段（audit：到期失败、可手动重试；回调入口另做）。
+# 不连真实外部系统：无目标仓库（建项目不用填地址），doc 的快照与 audit 的任务只引用连接器名，
+# 回合由平台的默认 Agent Rondo 执行（说明在 band/agent/）。
+icon: genre:folk
+artifactTypes:
+  brief: { label: 需求 }                                    # 缺省 store：新建项目表单交成这一版
+  notes: { label: 草稿 }                                     # 起草的内部稿，mock agent 也能产出
+  doc: { label: 定稿, storage: external, source: docz }      # 真源在 docz，经版本导入入口快照进来
+roles:
+  author: { label: 作者, permissions: [comment, submit-change, confirm] }
+  reviewer: { label: 评审, permissions: [comment, submit-change, confirm, approve] }
+workflows:
+  content:
+    stages:
+      intake:
+        label: 需求
+        type: collect                       # 人工起点：表单交到这里，下游自动开工
+        produces: brief
+        params: ./params/brief.schema.json
+      draft:
+        label: 起草
+        type: generate                      # Rondo 按 band/agent/ 的说明写草稿
+        needs: ['intake:brief']
+        produces: notes
+        collaboration: { confirmBy: author }   # 意见处理后由提意见的人确认
+      review:
+        label: 评审
+        type: review
+        needs: ['draft:notes']
+        gate: { approveBy: [reviewer] }
+      final:
+        label: 定稿
+        type: collect                       # 人把定稿放进 docz，快照经版本导入进来（首版要播种，不走回合）
+        needs: [review]
+        produces: doc
+      audit:
+        label: 外部检查
+        type: check                         # external via ci：发出外部任务，等回调或到期
+        via: ci
+        needs: ['final:doc']
+        timeout: 600                        # 截止 10 分钟：到期转失败，可手动重试
+        onFailure: { thread: 'draft:notes' }   # 被拒绝时把意见开到草稿上
+views:
+  layout: flow
+  panels: { left: [stages, artifacts], right: [threads] }
+  artifactTypes:
+    brief: { viewer: text, anchors: [text-range] }
+    notes: { viewer: text, anchors: [text-range] }
+    doc: { viewer: external, anchors: [external-block] }

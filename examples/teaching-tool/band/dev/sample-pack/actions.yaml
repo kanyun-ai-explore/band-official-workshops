@@ -1,0 +1,83 @@
+state:
+  description: 四个全等直角三角形放进边长 a+b 的大正方形的进度、摆法，以及是否显示面积算式
+  variables:
+    - name: placed
+      type: array
+      description: 已经放进大正方形的三角形编号（1–4）
+      initial: []
+    - name: layout
+      type: string
+      description: 摆法：c2 是四个三角形围出中间边长 c 的正方形；a2b2 是空出边长 a、b 的两个正方形
+      initial: c2
+    - name: showArea
+      type: boolean
+      description: 是否显示面积算式
+      initial: false
+instructions:
+  - name: place_triangle
+    description: 把一个三角形从托盘移进大正方形（按当前摆法的位置）
+    params:
+      - name: piece
+        type: integer
+        required: true
+        description: 三角形编号
+        minimum: 1
+        maximum: 4
+        default: 1
+    preconditions:
+      - 这个三角形还在托盘里
+    postconditions:
+      - placed 增加这个编号
+    reachable: [place_triangle, place_all, reset]
+    errors:
+      - code: PIECE_ALREADY_PLACED
+        condition: 这个三角形已经放进去了
+        message: 这个三角形已经放好了
+  - name: place_all
+    description: 把托盘里剩下的三角形一次都放进去
+    preconditions:
+      - 托盘里还有三角形
+    postconditions:
+      - placed 是 1、2、3、4
+    reachable: [switch_layout, show_area, reset]
+    errors:
+      - code: ALL_PLACED
+        condition: 四个三角形都已经放进去了
+        message: 四个三角形都已经放好了
+  - name: switch_layout
+    description: 换一种摆法，对比空出来的面积
+    params:
+      - name: layout
+        type: enum
+        enum: [a2b2, c2]
+        required: true
+        description: 换成哪种摆法
+    preconditions:
+      - 四个三角形都放进去了
+    postconditions:
+      - layout 变成参数给的摆法
+    reachable: [switch_layout, show_area, reset]
+    errors:
+      - code: NOT_ALL_PLACED
+        condition: 还有三角形没放进去
+        message: 先把四个三角形都放进去
+  - name: show_area
+    description: 显示面积算式 a² + b² = c²
+    preconditions:
+      - 四个三角形都放进去了
+      - 算式还没显示
+    postconditions:
+      - showArea 为 true
+    reachable: [switch_layout, reset]
+    errors:
+      - code: NOT_ALL_PLACED
+        condition: 还有三角形没放进去
+        message: 先把四个三角形都放进去
+      - code: AREA_SHOWN
+        condition: 算式已经显示了
+        message: 算式已经在显示了
+  - name: reset
+    description: 收回所有三角形，回到开始
+    postconditions:
+      - placed 为空，layout 为 c2，showArea 为 false
+    reachable: [place_triangle, place_all]

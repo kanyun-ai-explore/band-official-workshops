@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "env": {
+      "type": "string",
+      "enum": ["test", "prod"],
+      "title": "发布到",
+      "enumNames": ["测试（deploy-test，beta 版本）", "正式（master，写内容平台）"],
+      "default": "test",
+      "confirm": "正式发布会把版本 ZIP 登记到内容平台并更新聚合 manifest；同一个版本号不能再覆盖"
+    }
+  },
+  "required": ["env"]
+}

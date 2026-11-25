@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": ["poster", "ppt", "infographic"],
+      "enumNames": ["海报", "PPT", "信息图"],
+      "title": "成品类型",
+      "description": "当面讲用 PPT，贴在公告栏用海报，讲清一件事用信息图",
+      "default": "poster"
+    },
+    "title": {
+      "type": "string",
+      "title": "标题",
+      "description": "例如：春季读书会"
+    },
+    "audience": {
+      "type": "string",
+      "title": "给谁看",
+      "description": "例如：社区居民，多数是家长和老人"
+    },
+    "points": {
+      "type": "string",
+      "title": "一定要出现的信息",
+      "description": "例如：时间、地点、数字、联系方式。一行一条，缺的 Rondo 会问你，不会编"
+    }
+  },
+  "required": ["kind", "title", "points"]
+}

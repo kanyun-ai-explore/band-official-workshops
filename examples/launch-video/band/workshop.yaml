@@ -1,0 +1,56 @@
+# web 夹具的宣传视频工坊：六阶段流程（脚本 → 分镜 → 主视觉 → 配音 → 成片 → 配乐）。
+# 主视觉扇出三版候选，导演和设计各挑一份、挑到同一份才定（per: pick, mode: all），其余标「不用了」。
+# 和 examples/video（分镜墙 + 时间轴插件验收）分开：这里的角色与阶段对上 web 夹具项目「新学期宣传片」。
+# 阶段级 agent：没写工坊级 agent，缺省 Rondo；分镜、配音各挂一个专职 agent。
+icon: genre:electronic
+# 工坊有团队 key，建项目的人可以给项目挑一份自己名下的模型配置（own-key note 决定 2 的 `allow` 档）：
+# tests/e2e 的「建项目时选 key」用它当 `allow` 那一档的载体。
+userModelKey: allow
+artifactTypes:
+  script: {}
+  # 过程文档（role: process）：Rondo 写脚本前做的调研，能看能搜、不评审
+  research: { label: 调研, role: process }
+  board: {}
+  kv: {}
+  film: {}
+roles:
+  director: [comment, submit-change, confirm, approve]
+  design: [comment, submit-change, confirm, approve]
+  brand: [comment, confirm]
+workflows:
+  video:
+    stages:
+      script:
+        kind: agent
+        produces: [script, research]
+        gate: { approveBy: [director] }
+      board:
+        kind: agent
+        agent: storyboard
+        needs: ['script:script']
+        produces: board
+        gate: { approveBy: [design] }
+      kv:
+        kind: agent
+        needs: ['script:script']
+        produces: kv
+        fanOut: 3
+        gate: { approveBy: [director, design], mode: all, per: pick }
+      voice:
+        kind: agent
+        agent: narrator
+        needs: [kv]
+      film:
+        kind: agent
+        needs: ['board:board', kv, voice]
+        produces: film
+        gate: { approveBy: [director] }
+      music: { kind: external, via: band, needs: [film] }
+views:
+  layout: flow
+  artifactTypes:
+    script: { viewer: text, anchors: [text-range] }
+    research: { viewer: text }
+    board: { viewer: image, anchors: [region] }
+    kv: { viewer: image, anchors: [region] }
+    film: { viewer: media, anchors: [timecode] }

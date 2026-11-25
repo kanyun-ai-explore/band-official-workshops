@@ -1,0 +1,11 @@
+{
+  "name": "@compliance/compliance",
+  "version": "0.1.0",
+  "private": true,
+  "description": "合规清单",
+  "type": "module",
+  "peerDependencies": {
+    "@kanyun-ai-infra/band-plugin-sdk": "^3.0.0",
+    "@kanyun-ai-infra/band-project": "*"
+  }
+}

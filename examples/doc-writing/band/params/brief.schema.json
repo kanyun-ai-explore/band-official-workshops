@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "docType": {
+      "type": "string",
+      "enum": ["report", "proposal", "notice"],
+      "enumNames": ["报告", "方案", "通知"],
+      "title": "文档类型",
+      "description": "决定文稿的结构",
+      "default": "report"
+    },
+    "title": {
+      "type": "string",
+      "title": "文档标题",
+      "description": "例如：Q3 运营复盘报告"
+    },
+    "audience": {
+      "type": "string",
+      "title": "读者",
+      "description": "例如：部门负责人和上级主管"
+    },
+    "points": {
+      "type": "string",
+      "title": "要写进去的要点",
+      "description": "例如：本季度目标完成情况、两个主要问题、下季度计划。一行一条，越具体越好"
+    }
+  },
+  "required": ["docType", "title", "points"]
+}

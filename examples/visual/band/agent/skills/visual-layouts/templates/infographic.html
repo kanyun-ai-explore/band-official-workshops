@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="band-kind" content="infographic">
+<style>
+:root{--main:#1f6b5a;--accent:#e8a33d;--ink:#17201d;--mute:#5d6676}
+*{box-sizing:border-box}html{background:#fff}body{margin:0}
+.info{width:800px;margin:0 auto;padding:64px 56px;background:#fff;color:var(--ink);font-family:system-ui,"PingFang SC",sans-serif}
+.info h1{font-size:56px;margin:0 0 40px;color:var(--main)}
+.info section{padding:32px 0}
+.info h2{font-size:32px;margin:0 0 12px}
+.info .big{font-size:72px;font-weight:700;color:var(--main);line-height:1}
+.info p{font-size:24px;line-height:1.6;margin:8px 0 0;color:var(--mute)}
+/* @page 的高度要改成稿子实际高度（导出成一页 PDF），宽度不动 */
+@page{size:800px 1600px;margin:0}
+@media print{html{background:#fff}}
+</style></head><body>
+<article class="info"><h1>标题</h1><section><h2>段落标题</h2><div class="big">00</div><p>一句说明</p></section></article>
+</body></html>

@@ -1,0 +1,11 @@
+# 教具预览宿主（查看器）：业务教具是要宿主注入运行环境的微前端子应用，Band 的官方网页查看器跑不起来它。
+# 工坊自己写一个兼容宿主：bundle 跑在 sandbox iframe（不同源，碰不到 Band 页面），插件经 postMessage
+# 下发场景用例里的指令、收状态与报错。意见挂两种自注册锚点：教具里的元素（element）与用例里的一步（step）。
+entry: ./index.ts
+# 项目作用域一打开就注册锚点：预览没挂出来时，意见栏里的意见也能解析
+activation: [project]
+contributes:
+  - slot: "@kanyun-ai-infra/band-project/viewers"
+    id: tool
+    title: 教具预览
+anchors: [element, step]

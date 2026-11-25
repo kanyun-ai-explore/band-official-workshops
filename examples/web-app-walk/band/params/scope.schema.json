@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "url": {
+      "type": "string",
+      "title": "被测地址",
+      "description": "参与人打开的入口，http(s) 地址。页面要先加一行 Band 走查 SDK 的 script，并允许被 Band 嵌入。怎么接：工坊页「说明」里的「怎么用这个工坊」→「其他产品怎么接」，或问 Rondo「SDK 怎么接」"
+    },
+    "label": {
+      "type": "string",
+      "title": "这一轮看什么",
+      "description": "例如：新建订单和退款两条流程，重点看手机上能不能用，周五 18 点前提完"
+    },
+    "features": {
+      "type": "string",
+      "title": "功能清单",
+      "description": "列出这一轮要看的功能，用分号隔开，Rondo 汇总时会逐项对照有没有收到意见。每条后面可以空一格写页面路径，例如：新建订单 /orders/new；退款 /refunds/new。还可在路径后用全角「｜」补走法和通过标准，例如：新建订单 /orders/new｜走：填单并提交｜过：显示订单详情"
+    },
+    "build": {
+      "type": "string",
+      "title": "构建号",
+      "description": "可选。这一轮走查的版本号或提交号，页面报来的构建号不同时会提示"
+    },
+    "origins": {
+      "type": "string",
+      "title": "其他允许打开的地址",
+      "description": "可选。登录后会跳到别的域名时写上，多个用分号隔开；不写就只认被测地址那个域名"
+    }
+  },
+  "required": ["url"]
+}

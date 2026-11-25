@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "title": "分析主题",
+      "description": "例如：近 12 个月分区域营收变化"
+    },
+    "question": {
+      "type": "string",
+      "title": "想回答的问题",
+      "description": "例如：哪个区域、哪个品类的营收变化最大？第一次用可以在建好项目后点「用演示数据」"
+    }
+  },
+  "required": ["title", "question"]
+}

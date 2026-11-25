@@ -1,0 +1,11 @@
+# 发布阶段卡上的一行：教具在内容平台上的正式版 / 测试版，以及内容侧（专题）回填到了哪一版。
+# 只读，经 resources 读内容平台的教具接口；发布本身由 job 执行（workshop.yaml publish），参数由官方参数表单画。
+entry: ./index.ts
+contributes:
+  - slot: "@kanyun-ai-infra/band-stages/stage.extras"
+    id: online
+    stage: publish
+resources:
+  teaching-tools:
+    api: 'aitutor:/teaching-tools'
+    read: ['GET /**']

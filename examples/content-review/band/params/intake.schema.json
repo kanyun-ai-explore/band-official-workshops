@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "variant": {
+      "type": "string",
+      "enum": ["lesson-plan", "manual", "reader", "exam"],
+      "enumNames": ["教案", "说明书", "小读物", "试卷教研"],
+      "title": "稿子类型",
+      "description": "决定按哪一套清单规则审",
+      "default": "lesson-plan"
+    },
+    "title": {
+      "type": "string",
+      "title": "稿名",
+      "description": "例如：三年级《分数的初步认识》教案；试卷写「例如：五年级数学期中卷」"
+    }
+  },
+  "required": ["variant", "title"]
+}

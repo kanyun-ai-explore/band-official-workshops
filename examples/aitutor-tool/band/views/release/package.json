@@ -1,0 +1,11 @@
+{
+  "name": "@aitutor/release",
+  "version": "0.1.0",
+  "private": true,
+  "description": "教具发布与回填状态",
+  "type": "module",
+  "peerDependencies": {
+    "@kanyun-ai-infra/band-plugin-sdk": "^3.0.0",
+    "@kanyun-ai-infra/band-stages": "*"
+  }
+}

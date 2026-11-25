@@ -1,0 +1,10 @@
+{
+  "format": "1080x1920",
+  "duration": 14.6,
+  "shots": [
+    { "id": "01-wash", "title": "洗手", "start": 0, "end": 3.9, "image": "01-wash.jpg" },
+    { "id": "02-remind", "title": "提醒", "start": 3.9, "end": 7.8, "image": "02-remind.jpg" },
+    { "id": "03-close", "title": "关水", "start": 7.8, "end": 11.6, "image": "03-close.jpg" },
+    { "id": "04-end", "title": "收尾", "start": 11.6, "end": 14.6, "image": "04-end.jpg" }
+  ]
+}

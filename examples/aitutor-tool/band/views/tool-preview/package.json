@@ -1,0 +1,11 @@
+{
+  "name": "@aitutor/tool-preview",
+  "version": "0.1.0",
+  "private": true,
+  "description": "教具预览宿主：在隔离的 iframe 里加载教具 bundle，按场景逐条下发指令，在元素和指令上提意见",
+  "type": "module",
+  "peerDependencies": {
+    "@kanyun-ai-infra/band-plugin-sdk": "^3.0.0",
+    "@kanyun-ai-infra/band-project": "*"
+  }
+}

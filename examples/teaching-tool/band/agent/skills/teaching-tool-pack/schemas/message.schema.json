@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "ns": {
+          "type": "string",
+          "const": "band-tool"
+        },
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "ready"
+        },
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "exampleId": {
+          "type": "string"
+        },
+        "state": {
+          "allOf": [
+            {
+              "propertyNames": {
+                "not": {
+                  "enum": ["__proto__"]
+                }
+              }
+            }
+          ],
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "available": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["ns", "v", "type", "id", "version", "state", "available"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "ns": {
+          "type": "string",
+          "const": "band-tool"
+        },
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "actionResult"
+        },
+        "id": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "state": {
+          "allOf": [
+            {
+              "propertyNames": {
+                "not": {
+                  "enum": ["__proto__"]
+                }
+              }
+            }
+          ],
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "available": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "message": {
+              "type": "string"
+            }
+          },
+          "required": ["code", "message"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["ns", "v", "type", "id", "ok", "state", "available"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "ns": {
+          "type": "string",
+          "const": "band-tool"
+        },
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "stateChanged"
+        },
+        "state": {
+          "allOf": [
+            {
+              "propertyNames": {
+                "not": {
+                  "enum": ["__proto__"]
+                }
+              }
+            }
+          ],
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "available": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cause": {
+          "type": "string",
+          "enum": ["action", "interaction"]
+        }
+      },
+      "required": ["ns", "v", "type", "state", "available", "cause"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "ns": {
+          "type": "string",
+          "const": "band-tool"
+        },
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "type": {
+          "type": "string",
+          "const": "error"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": ["ns", "v", "type", "code", "message"],
+      "additionalProperties": false
+    }
+  ]
+}

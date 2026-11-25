@@ -1,0 +1,108 @@
+# 每周 scrum（官方工坊）：一个团队一个项目、一条常驻流程实例，每周出新一版「进度地图」。
+# 这是「改了再交、交了再验」范式的第二个使用者（第一个是 examples/web-app-walk）：同一实例里出新版本，
+# 意见留在原线程上由人确认，不停建成「新一期新项目」。
+# 一条流程一直用：每周在同一个项目里出「进度地图」的新版（周次写在图标题里，版数不等于周次）。平时成员在图上点选纠正，负责人会前把它们交给
+# Rondo（现有的「交给 Rondo」；按 versionLabel 写「刷新本周」的按钮在服务端与流程面板那颗卡上），
+# Rondo 逐条回执、改了的进「待确认」；会上成员确认自己那条。汇报结论与本周纪要在新版之后自动重出。
+icon: genre:folk
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/scrum
+# 第一步是人填团队与周期的表单，不收「要做什么」首条需求：起手写成 collect，不写这条新建表单就会要需求、
+# 并把它当首条意见交给 Rondo。所以也不写 needExample。
+requiresInput: false
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+# 设计稿里的「业务看板」（人来做、第 9 版）不在这个定义里：人来做阶段除了建项目表单这个首交，
+# 之后要用 stage-views 插件才有提交入口，而这块没有设计，硬写一个用户点不动的阶段更糟。另卡再说。
+artifactTypes:
+  # 团队与周期：建项目时交的一张表（团队、第一周从哪天算、进度从哪来、这季度有哪几件事），下游都从它读。
+  brief: { label: 团队与周期 }
+  # 进度地图按周出新版，周次写进图标题。versionLabel 只是显示用的字，不进版本身份、不改任何判定，
+  # 界面已把它显示成版本叫法（流程面板的版本切换、过期时的「刷新本周」，见 apps/docs/reference/status.md），
+  # 但版次不等于周次（改上游、重交、打回重做都会多出版本），周次仍写在图标题里。
+  # 用网页查看器打开（dom 锚点）：成员在卡片、进度条、todo 上直接点选纠正。
+  progress: { label: 进度地图, storage: store, versionLabel: 周 }
+  plan: { label: 目标与 todo }
+  report: { label: 汇报结论 }
+  meeting: { label: 本周纪要 }
+roles:
+  lead: { label: 负责人, permissions: [comment, submit-change, confirm, approve] }
+  # 成员平时点选纠正（comment），会上在原意见上确认自己那条（confirm）。confirm 是 confirmBy: members 生效的前提：
+  # 角色没有 confirm，成员进了待确认也点不了（band check 告警）。批准只在门禁指定的阶段起作用，这里只有负责人。
+  member: { label: 成员, permissions: [comment, confirm] }
+# 引擎与界面都按 confirmBy: members 判：成员能确认自己提的，也能替别人确认。
+# 别人提的意见上按钮写「代 <提出人> 确认」，线程里记下是谁点的。
+collaboration: { confirmBy: members }
+workflows:
+  weekly:
+    stages:
+      # 建项目表单：团队、第一周从哪天算、进度从哪来、这季度有哪几件事。交成 brief 的第一版（form.json）。
+      setup:
+        label: 建团队
+        type: collect
+        kind: human
+        produces: brief
+        params: ./params/setup.schema.json
+      # 目标与 todo：负责人确认这周要盯哪几件事（新的一周换目标也在这里改），批准之后进度地图才起。
+      # 换过目标之后进度地图按新目标重出，负责人不必再点一次「开工」。
+      plan:
+        label: 目标与 todo
+        type: generate
+        kind: agent
+        needs: ['setup:brief']
+        produces: plan
+        gate: { approveBy: [lead] }
+        estimate: { minutes: [3, 8] }
+      # 进度地图：Rondo 拉这一周的 MR / issue，按计划挂 topic，出这一周的图。
+      # 改图走现有的「交给 Rondo」：成员在图上点选的纠正由负责人一起交出去，Rondo 交新一版——新一版就是
+      # 下一周；图上没关的意见留在原线程里等确认，不散到新项目里。
+      progress:
+        label: 进度地图
+        type: generate
+        kind: agent
+        needs: ['plan:plan', 'setup:brief']
+        produces: progress
+        # 图上新评论的初始交办选择：不自动派回合，负责人会前一起交（成员边看边点，不必各自触发一个回合）。
+        collaboration: { defaultHandToAgent: false }
+        # 换了目标与 todo（上一周定了新目标）按新目标重出。
+        onUpstreamChange: regenerate
+        estimate: { minutes: [4, 10] }
+      # 汇报结论：读这一周的进度与图上的纠正，开会前写好；负责人批准后才是这一周对外的口径。
+      report:
+        label: 汇报结论
+        type: generate
+        kind: agent
+        needs: [{ from: 'progress:progress', threads: true }]
+        produces: report
+        gate: { approveBy: [lead] }
+        # 进度地图出了新一版（下一周）：汇报结论按新的一周重写，不用人再点一次。
+        onUpstreamChange: regenerate
+        estimate: { minutes: [2, 6] }
+      # 本周纪要：读全部还没关的纠正（这一版 + 更早版本上有变化的），拖了几周的议题带进会上讨论。
+      # 更早版本上的意见被略去时只报条数，写成「没读到」，不写成「没人看」。
+      meeting:
+        label: 本周纪要
+        type: generate
+        kind: agent
+        needs: [
+          'report:report',
+          { from: 'progress:progress', threads: true, previousThreads: true },
+        ]
+        produces: meeting
+        onUpstreamChange: regenerate
+        estimate: { minutes: [2, 6] }
+views:
+  layout: flow
+  panels:
+    left: [stages, artifacts]
+    right: [threads, activity, turn-trace]
+  artifactTypes:
+    brief: { viewer: text }
+    # 进度地图是一个自包含的网页（一个 topic 一张卡、三段进度条、todo、未归类），用官方网页查看器看；
+    # 意见落在页面元素上（网页查看器只产 dom 锚点）。
+    progress: { viewer: web, anchors: [dom] }
+    plan: { viewer: text }
+    report: { viewer: text, anchors: [text-range] }
+    meeting: { viewer: text, anchors: [text-range] }
+  statusLabels:
+    in_review: 等负责人确认

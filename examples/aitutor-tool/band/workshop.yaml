@@ -1,0 +1,99 @@
+# 1v1 教具工坊：把 aitutor-teaching-tools 的生产链路搬到 Band 上的示例。
+# 工坊仓库只放定义；一个项目 = 一个教具（对应业务侧「一个教具一个任务 Issue」）；一次流程实例 = 一次迭代、一个新版本。
+# 代码与规格写到业务教具仓库（repos.tool），回填写到内容仓库（repos.content）；一个阶段只写一个仓库。
+# 主题级的需求单（一个主题一份，含多个教具）是外部产物，同一份快照可以落进多个项目；主题汇总看团队看板。
+# 备课仍在内容工坊；衔接方案（via: band 调内容工坊入口）本例未写。
+icon: genre:classical
+# 默认 Agent Rondo 由平台提供，不在教具仓库里。
+# 教具的做法写在工坊说明 band/agent/（总说明 + stages/<阶段>.md），Band 随修改请求下发给 Rondo；
+# 业务仓库自带的 develop-tool-strategy、develop-tool-engineering 等 skill 由 Claude Code 在目标仓库自己加载。
+repos:
+  tool: { url: https://git.example/aitutor/teaching-tools }   # 所有教具项目共用；每个项目只改自己教具的目录
+  content: { url: https://git.example/aitutor/content }       # 回填进内容仓库，发布时开 MR，老师在 MR 上确认迁移
+artifactTypes:
+  requirement: { label: 需求, storage: external, source: gitlab-issue }   # 教研经 MCP create_requirement 提的需求（GitLab Issue）
+  spec: { label: 规格, storage: git, repo: tool, paths: ['tools/{project}/_spec/*.md'] }   # 实体、交互、状态模型与设计契约（Gate R2 审的东西）
+  instructions: { label: 原子指令集, storage: git, repo: tool, paths: ['tools/{project}/原子指令集.yaml'] }   # 对外 API 契约
+  manual: { label: 使用手册, storage: git, repo: tool, paths: ['tools/{project}/使用手册.md'] }   # 给备课 Agent 读的说明
+  config: { label: 配置说明, storage: git, repo: tool, paths: ['tools/{project}/配置说明/**'] }   # 工程配置与模型上下文的 schema、示例场景
+  change-decl: { label: 变更声明, storage: git, repo: tool, paths: ['tools/{project}/变更声明.json'] }   # 版本间指令增删改
+  tool-src: { label: 源码, storage: git, repo: tool, paths: ['tools/{project}/src/**'] }   # Model、Renderer
+  bundle: { label: 构建包 }                        # 构建产物：IIFE bundle + manifest.json + 场景用例（预览宿主读它），只进 Band 存储
+  release: { label: 发布版本, storage: external, source: content-platform }   # 内容平台上的版本 ZIP 与注册结果
+  backfill: { label: 回填, storage: git, repo: content, paths: ['产出/assets/teaching-tools/{project}/**'] }   # 回填到内容仓库的教具版本
+triggers:
+  # 业务侧 add_development_plan 建了任务 Issue（type::task）：起一个流程实例，需求快照播种进 intake
+  - { on: issue, workflow: tool, seed: { stage: intake, from: payload } }
+roles:
+  research: { label: 教研, permissions: [comment, submit-change, confirm, approve] }            # 教研：提需求、Gate R2、验收
+  dev: { label: 教具研发, permissions: [comment, submit-change, confirm, approve, publish] }        # 教具研发：规格、工程、发布
+  design: { label: 设计, permissions: [comment, submit-change, confirm, approve] }              # 设计：视觉验收
+workflows:
+  tool:
+    stages:
+      intake: { label: 需求, type: collect, produces: requirement }
+      spec:
+        label: 规格
+        type: generate
+        needs: ['intake:requirement']
+        produces: spec
+        gate: { approveBy: [research, dev], mode: all }   # Gate R2：规格定型前不许进下一步
+      strategy:
+        label: 策略
+        type: generate
+        needs: ['spec:spec']
+        produces: [instructions, manual, config, change-decl]
+        gate: { approveBy: [research] }
+      engineering:
+        label: 工程
+        type: generate
+        needs: ['strategy:instructions', 'strategy:config']
+        produces: [tool-src, bundle]
+      checks:
+        label: 检查
+        type: check                         # 业务 CI：结构校验、增量 E2E、性能、设计系统合规；入口体量、资源声明要在这里补上检查才算自动
+        run: pnpm check:tools && node scripts/e2e/run-changed.mjs
+        needs: ['engineering:bundle']
+        onFailure: { thread: 'engineering:bundle', sendToAI: true }
+      acceptance:
+        label: 验收
+        type: review                        # 验收就是在预览上标注、确认意见、再批准；看什么写在规格的「验收看什么」里
+        needs: [checks, 'strategy:manual']  # bundle 经 checks 透传，是测过的那版；再直接写 engineering:bundle 会拿到没测过的，编译告警
+        gate: { approveBy: [research, design], mode: all }
+      publish:
+        label: 发布
+        type: publish                       # 业务 CI 的 upload-tools → publish-tool-packages → upload-tools-manifest
+        run: node band/jobs/publish.mjs
+        needs: [acceptance]
+        params: ./params/publish.schema.json
+        produces: release
+        onFailure: { thread: 'engineering:bundle' }
+      backfill:
+        label: 回填
+        type: generate                      # 内容侧 refresh-teaching-tools：装进专题、登记 componentRegistry
+        needs: ['publish:release']
+        start: manual
+        produces: backfill
+        gate: { approveBy: [research] }     # 迁移要老师确认
+views:
+  layout: flow
+  panels:
+    left: [stages, artifacts]
+    right: [threads, activity]
+  artifactTypes:
+    requirement: { viewer: external, anchors: [external-block] }
+    spec: { viewer: text, anchors: [text-range] }
+    instructions: { viewer: text, anchors: [text-range] }
+    manual: { viewer: text, anchors: [text-range] }
+    config: { viewer: text, anchors: [text-range] }
+    change-decl: { viewer: text, anchors: [text-range] }
+    tool-src: { viewer: text, anchors: [text-range] }
+    bundle: { viewer: tool }
+    release: { viewer: external, anchors: [external-block] }
+    backfill: { viewer: text, anchors: [text-range] }
+  roles:
+    # 设计只看预览：左栏只留产物列表
+    design: { panels: { left: [artifacts] } }
+  plugins:
+    - ./views/tool-preview
+    - ./views/release

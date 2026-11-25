@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "勾股定理拼图的配置",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "a", "b", "unit"],
+  "properties": {
+    "title": { "type": "string", "maxLength": 40, "description": "画面顶部的标题" },
+    "a": { "type": "integer", "minimum": 1, "maximum": 20, "description": "直角边 a" },
+    "b": { "type": "integer", "minimum": 1, "maximum": 20, "description": "直角边 b" },
+    "unit": { "type": "string", "maxLength": 8, "description": "长度单位，显示在面积后面" }
+  }
+}

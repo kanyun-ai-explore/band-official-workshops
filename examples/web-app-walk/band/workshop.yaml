@@ -1,0 +1,101 @@
+# Web 应用走查（官方工坊）：被测 Web 产品在页面里加一行走查 SDK，参与人在 Band 项目里内嵌打开真实页面，
+# 用评论交互点元素、拖区域提意见；Rondo 汇总去重、分类、定级，发起人逐条裁定，Rondo 出跟踪表。
+# 走查 SDK 是 npm 包 @kanyun-ai-infra/band-walk。
+# 「应用」产物（app）存 Band 版本：建项目表单交成 form.json，查看器经 band-walk 的 walkAppFromForm 读出被测地址、
+# 功能清单与允许导航的地址；每一轮走查是 app 的一个版本，意见挂在这一版上。表单只放应用描述（参与人、截止
+# 不进表单：改了会换内容哈希、生成新版本、把意见打散）。不建仓库、不部署。
+icon: genre:hiphop
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/web-app-walk
+# 第一步是人填范围表单，不收「要做什么」首条需求（流程里有汇总这个 agent 阶段，不写这一条新建表单就会要需求、
+# 并把它当首条意见交给 Rondo）。所以也不写 needExample。
+requiresInput: false
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+artifactTypes:
+  # versionLabel: 轮 —— 新构建交成「应用」的新版本，界面上写「第 2 轮」「开新一轮」；只是显示用的字，不进版本身份。
+  app: { label: 应用, storage: store, versionLabel: 轮 }
+  interim: { label: 中途汇总, role: process }
+  summary: { label: 汇总 }
+  tracker: { label: 跟踪表 }
+roles:
+  owner: { label: 发起人, permissions: [comment, submit-change, confirm, approve] }
+  # 参与人提意见、在走查阶段批准（每个成员都批才进汇总）；不能交给 AI、不能停回合。批准只在门禁指定的阶段起作用：
+  # 门禁的 approveBy 才决定谁能批哪个阶段，裁定阶段的门禁只有发起人（gate-every-member note）。
+  # 参与人带 confirm：他提的意见进「待确认」后自己能确认、能打回；缺了它这条意见谁也点不了（confirmBy 缺省只认提出人本人）。
+  # confirm 只管确认与打回，不能交给 AI、不能起回合。
+  participant: { label: 参与人, permissions: [comment, approve, confirm] }
+  # 开发：交新构建（在「范围」那一行开新一轮），也能确认。不批准走查：批准只属于看过页面的人。
+  developer: { label: 开发, permissions: [comment, confirm] }
+# 待确认的意见：提出人默认确认，别的有 confirm 权限的成员可以代确认，线程里记下是谁代谁。
+collaboration: { confirmBy: members }
+workflows:
+  walk:
+    stages:
+      scope:
+        label: 范围
+        type: collect
+        produces: app
+        params: ./params/scope.schema.json
+        # 通过以后仍能再交：新构建 = 「应用」的新版本，走查、汇总、裁定、跟踪顺着重走。只有开发和发起人能交。
+        submitBy: [developer, owner]
+        # 交新版本时平台自己画「这次处理了哪些意见（可以不勾）」一段（`StageRunSummary.humanReceipt`，缺省开，没有候选
+        # 意见时整段不画），标题用平台缺省，所以这里不写 humanReceipt；要换标题（如「这一轮修了哪些」）才写
+        # humanReceipt: { title: … }。
+      walk:
+        label: 走查
+        type: review
+        needs: ['scope:app']
+        # 每个成员（发起人和所有参与人）都批准，走查才结束：之后的意见不进这一轮汇总。按当前成员算：
+        # 中途加入的人也要批，被移出项目的人不再等。发起人不能代批，只能把人移出项目（gate-every-member note）。
+        gate: { approveBy: [owner, participant], mode: every }
+      interim:
+        label: 中途汇总
+        type: generate
+        start: manual
+        # 每点一次读当时的意见；过程稿不经批准、不供下游使用，正式链路照旧。
+        needs: [{ from: 'scope:app', threads: true }]
+        produces: interim
+        estimate: { minutes: [3, 8] }
+      summary:
+        label: 汇总
+        type: generate
+        # 汇总上的评论是裁定，留给「跟踪」读取；需要重写汇总时仍可手动勾选交办或 @Rondo。
+        collaboration: { defaultHandToAgent: false }
+        # threads: true —— 回合带上「应用」这一版上的全部意见（含 👍 人数与提意见人的角色）。
+        # previousThreads: true —— 再带上更早几轮上还没关、或之后有动静的意见（独立计上限，略去的只报条数），
+        # 汇总据此写「上一轮的意见」一节。
+        needs: [{ from: 'walk:app', threads: true, previousThreads: true }]
+        # 撤回走查批准、又收了新意见、再批准时，汇总没读到这些意见（引擎在批准生效那一刻比意见摘要），
+        # 自动按新意见重出，不用发起人再去 @Rondo。
+        onUpstreamChange: regenerate
+        produces: summary
+        estimate: { minutes: [3, 8] }
+      decide:
+        label: 裁定
+        type: review
+        needs: ['summary:summary']
+        gate: { approveBy: [owner] }
+      track:
+        label: 跟踪
+        type: generate
+        # 裁定意见挂在汇总上：跟踪表按它们出。
+        needs: [{ from: 'decide:summary', threads: true }]
+        # 同理：撤回裁定批准、改了裁定意见再批准，或汇总重出后重新裁定，跟踪表按最新裁定自动重出。
+        onUpstreamChange: regenerate
+        produces: tracker
+        estimate: { minutes: [2, 6] }
+views:
+  layout: flow
+  panels:
+    left: [stages, artifacts]
+    # 意见 × 版本：一行一条意见、一列是「应用」的一轮，格子从线程上的回执与确认记录算出，按提出那一轮分组。
+    right: [threads, { comment-matrix: { artifact: app, groupBy: openedOn } }, activity, turn-trace]
+  artifactTypes:
+    # 「Web 应用」查看器（plugins/viewer-web-app）：iframe 打开被测地址，经走查 SDK 点选；意见是 dom 锚点。
+    app: { viewer: web-app, anchors: [dom] }
+    interim: { viewer: text }
+    summary: { viewer: text, anchors: [text-range], edit: true }
+    tracker: { viewer: text, anchors: [text-range], edit: true }
+  statusLabels:
+    in_review: 等待批准

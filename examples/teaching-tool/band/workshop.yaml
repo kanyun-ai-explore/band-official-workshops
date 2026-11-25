@@ -1,0 +1,63 @@
+requiresInput: true
+# 教具工坊（官方，公共版）：一句话需求 → 教学设计 → 制作教具包 → 课堂使用说明，三步各一道老师批准的门禁。
+# 教具包格式与宿主协议见 band/agent/skills/teaching-tool-pack/SKILL.md。产物都只进 Band 存储（缺省 storage: store），没有目标仓库。
+# 需求走建项目时写的那句话；做法写在 band/agent/（总说明、三个阶段说明、制作与自检的 skill）。
+icon: genre:classical
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/teaching-tool
+# 新建项目表单「要做什么」框里的示例（走查 B9）：写这句，界面写成「比如「…」」。
+needExample: 三年级分数的意义：拖动把一块饼平均分成几份
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+# 制作阶段交付前要在无头浏览器里自检教具包：Rondo 用带 Chromium、中文字体与自检依赖的 band-tool 环境。
+agents:
+  rondo:
+    environment: band-tool
+artifactTypes:
+  design: { label: 教学设计 }
+  tool: { label: 教具包 }
+  manual: { label: 使用说明 }
+roles:
+  teacher: { label: 老师, permissions: [comment, submit-change, confirm, approve] }
+  reviewer: { label: 评审, permissions: [comment, submit-change] }
+workflows:
+  tool:
+    stages:
+      design:
+        label: 教学设计
+        type: generate
+        kind: agent
+        produces: design
+        gate: { approveBy: [teacher] }
+        # 按近期真实回合复算：11-11 23:10–11-19 09:41 的 design 回合，可比 DeepSeek v4.1 flash 样本 8 个，
+        # totalMs p50 146.6 s、p90 801.7 s；[3, 8] 只盖 1/8，[1, 5] 盖 6/8
+        estimate: { minutes: [1, 5] }
+      build:
+        label: 制作
+        type: generate
+        kind: agent
+        needs: ['design:design']
+        produces: tool
+        gate: { approveBy: [teacher] }
+        # 走查实测 24.2 分钟，是最长的一步（做完要自检）：区间留宽，不写精确值
+        estimate: { minutes: [10, 30] }
+      guide:
+        label: 使用说明
+        type: generate
+        kind: agent
+        needs: ['design:design', 'build:tool']
+        produces: manual
+        gate: { approveBy: [teacher] }
+# 教具包用官方教具查看器（viewer-tool，id tool-pack）打开：直接体验（投屏 / 平板 / 手机）与驱动调试
+# （换示例、按 actions.yaml 执行指令）两种模式，意见挂画面元素（dom）或某条指令（entity）。
+views:
+  layout: flow
+  panels:
+    left: [stages, artifacts]
+    right: [threads, activity, turn-trace]
+  artifactTypes:
+    design: { viewer: text, anchors: [text-range], edit: true }
+    tool: { viewer: tool-pack, anchors: [dom, entity] }
+    manual: { viewer: text, anchors: [text-range], edit: true }
+  statusLabels:
+    in_review: 等老师看

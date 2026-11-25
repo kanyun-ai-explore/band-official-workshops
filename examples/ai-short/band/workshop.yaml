@@ -1,0 +1,74 @@
+requiresInput: true
+# AI 短片工坊（官方工坊，清单 examples/index.json 带 officialRevision）：一段话梗概 → 剧本 → 角色与风格 → 分镜静帧 → 镜头生成 → 剪辑合成。
+# 镜头 id 贯穿各阶段：剧本标题行写 {#<镜头 id>}，静帧、镜头、成片三个阶段的版本都带 storyboard.json。
+# 出图、配音走会话模型代理（Seedream、mimo TTS）。镜头生成的主路是 Seedance，经网络凭据（net_secret）直连火山方舟；
+# 方舟的凭据接入前用降级「静帧 + 运镜」，两条路都由 agent-band-media 的 shot-gen skill 出片。阶段的输入输出写成固定接口
+# （band/agent/stages/shots.md、cut.md），换生成方式不改这份定义。
+icon: genre:electronic
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/ai-short
+# 新建项目表单「要做什么」框里的示例（走查 B9）：写这句，界面写成「比如「…」」。
+needExample: 做一个 30 秒的短片：一只猫在雨里找到回家的路
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+# 媒体（出图、配音、shot-gen 出镜头）与发布视频（分镜静帧的旁白与静帧、short-film-cut 剪辑合成）两个插件，带 ffmpeg、chromium、中文字体的 band-video 环境。
+agents:
+  rondo:
+    plugins:
+      "@kanyun-ai-infra/agent-band-media": "*"
+      "@kanyun-ai-infra/agent-launch-video": "*"
+    environment: band-video
+# 没有目标仓库：产物都只进 Band 存储。显式写 storage，四条模型规则 D 的存放地一眼看清。
+artifactTypes:
+  script: { label: 剧本, storage: store }
+  cast: { label: 角色与风格, storage: store }
+  stills: { label: 分镜静帧, storage: store }
+  shots: { label: 镜头, storage: store }
+  cut: { label: 成片, storage: store }
+roles:
+  director: { label: 导演, permissions: [comment, submit-change, confirm, approve] }
+  writer: { label: 编剧, permissions: [comment, submit-change, confirm] }
+workflows:
+  short:
+    stages:
+      # 剧本定下镜头数和镜头 id，后面每个阶段都按它走，所以先批。
+      script:
+        label: 剧本
+        kind: agent
+        produces: script
+        gate: { approveBy: [director] }
+      cast:
+        label: 角色与风格
+        kind: agent
+        needs: ['script:script']
+        produces: cast
+      # 门禁放在这里：静帧批准后才进镜头生成，生成镜头的钱（接入视频生成模型以后）只花在批过的画面上。
+      stills:
+        label: 分镜静帧
+        kind: agent
+        needs: ['script:script', 'cast:cast']
+        produces: stills
+        gate: { approveBy: [director] }
+      shots:
+        label: 镜头生成
+        kind: agent
+        # 运镜和画面动作只写在剧本里（静帧的 storyboard.json 没有），镜头生成要按它写 motion / prompt
+        needs: ['script:script', 'stills:stills']
+        produces: shots
+      cut:
+        label: 剪辑合成
+        kind: agent
+        needs: ['shots:shots']
+        produces: cut
+        gate: { approveBy: [director] }
+# 只用官方查看器：分镜墙插件在 examples/video 里，不跨目录引用。静帧按图看、意见框在画面上；镜头和成片按时间码。
+views:
+  layout: flow
+  panels:
+    right: [{ threads: { filterBy: entity } }, activity, turn-trace]
+  artifactTypes:
+    script: { viewer: text, anchors: [text-range], edit: true }
+    cast: { viewer: entity, anchors: [entity] }
+    stills: { viewer: image, anchors: [region] }
+    shots: { viewer: media, anchors: [timecode] }
+    cut: { viewer: media, anchors: [timecode] }

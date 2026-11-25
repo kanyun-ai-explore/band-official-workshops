@@ -1,0 +1,65 @@
+# 商业数据分析工坊：收数 → 拆题 → 取数 → 分析，口径与报告各过一道复核。
+# 数据走「上传一份数据」（intake 面板：csv 或演示数据），不依赖连接器。bigdata / bi 是可选增强，这里不写 `connectors:`：
+# 协议没有「可选」写法，声明了部署没启用 band check 与发布就红；部署登记后再加，提示词已写好有工具就用。
+icon: genre:jazz
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/analysis
+# 新建项目表单「要做什么」框里的示例（走查 B9）：写这句，界面写成「比如「…」」。
+needExample: 用这份门店销售数据看看哪类商品在下滑
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+artifactTypes:
+  source: { label: 问题与数据 }
+  question: { label: 口径 }
+  data: { label: 数据快照 }
+  report: { label: 分析报告, exports: [pdf, png] }
+roles:
+  analyst: { label: 分析, permissions: [comment, submit-change, confirm] }
+  reviewer: { label: 复核, permissions: [comment, submit-change, confirm, approve] }
+workflows:
+  analysis:
+    stages:
+      intake:
+        label: 收数
+        type: collect
+        kind: human
+        produces: source
+        params: ./params/intake.schema.json
+        # 建项目表单只记主题与问题，不算收到数：有 data.csv 的那一版才算做完，拆题等那时再起回合。
+        # 以前交表单就起拆题，agent 没数据空手结束、被判「还没有产出」再自动重排两次；
+        # 所以收数表单本身不算交付物。
+        done: { file: data.csv }
+      scope:
+        label: 拆题
+        type: generate
+        kind: agent
+        needs: ['intake:source']
+        produces: question
+        gate: { approveBy: [reviewer] }
+      query:
+        label: 取数
+        type: generate
+        kind: agent
+        needs: ['intake:source', 'scope:question']
+        produces: data
+      report:
+        label: 分析
+        type: generate
+        kind: agent
+        needs: ['query:data', 'scope:question']
+        produces: report
+        gate: { approveBy: [reviewer] }
+views:
+  layout: flow
+  panels:
+    left: [stages, artifacts]
+    # 交数据只在主区（收数的阶段界面，plugin.yaml 的 stage-views）：右栏不再放同一份面板（走查 R2 P1-6：两处一字不差）。
+    # 交过数据后要换一份，点流程里的「收数」（或它下面的「交新版本」），主区重新打开它
+    right: [threads, activity, turn-trace]
+  artifactTypes:
+    source: { viewer: text }
+    question: { viewer: text, anchors: [text-range], edit: true }
+    data: { viewer: text }
+    report: { viewer: web, anchors: [text-range] }
+  plugins:
+    - ./views/intake

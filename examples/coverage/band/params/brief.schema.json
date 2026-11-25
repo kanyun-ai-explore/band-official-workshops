@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "topic": {
+      "type": "string",
+      "title": "文档主题",
+      "description": "要写什么，一句话"
+    },
+    "audience": {
+      "type": "string",
+      "enum": ["internal", "public"],
+      "enumNames": ["内部", "公开"],
+      "title": "读者范围",
+      "default": "internal"
+    }
+  },
+  "required": ["topic"]
+}

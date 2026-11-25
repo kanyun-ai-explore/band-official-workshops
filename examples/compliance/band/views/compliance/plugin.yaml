@@ -1,0 +1,8 @@
+# 合规清单：扫外部文档快照里的极限词、效果承诺、价格标注，点一项在原文上开线程。
+# 只给法务看（workshop.yaml 的 views.roles.legal）；原文由官方查看器 viewer-external 显示，
+# 两边经共享选中联动：点一项，查看器滚到那一段。
+entry: ./index.ts
+contributes:
+  - slot: "@kanyun-ai-infra/band-project/panels"
+    id: checklist
+    title: 合规清单
