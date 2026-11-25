@@ -9,7 +9,7 @@ docs: /docs/use/web-page
 # 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
 userModelKey: require
 artifactTypes:
-  page: { label: 网页, storage: store, exports: [pdf, png] }
+  page: { label: 网页, storage: store, exports: [pdf, png, html] }
 roles:
   author: { label: 作者, permissions: [comment, submit-change, confirm] }
   owner: { label: 负责人, permissions: [comment, submit-change, confirm, approve] }

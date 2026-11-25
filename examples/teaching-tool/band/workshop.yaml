@@ -15,7 +15,7 @@ agents:
     environment: band-tool
 artifactTypes:
   design: { label: 教学设计 }
-  tool: { label: 教具包 }
+  tool: { label: 教具包, exports: [html] }
   manual: { label: 使用说明 }
 roles:
   teacher: { label: 老师, permissions: [comment, submit-change, confirm, approve] }

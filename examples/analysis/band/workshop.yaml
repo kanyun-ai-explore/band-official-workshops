@@ -12,7 +12,7 @@ artifactTypes:
   source: { label: 问题与数据 }
   question: { label: 口径 }
   data: { label: 数据快照 }
-  report: { label: 分析报告, exports: [pdf, png] }
+  report: { label: 分析报告, exports: [pdf, png, html] }
 roles:
   analyst: { label: 分析, permissions: [comment, submit-change, confirm] }
   reviewer: { label: 复核, permissions: [comment, submit-change, confirm, approve] }
