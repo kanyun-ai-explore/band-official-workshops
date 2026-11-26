@@ -68,11 +68,13 @@ band check ~/my-workshop
 | [`web-app-walk`](examples/web-app-walk) | 官方 | 在真实页面上点选提意见，Agent 去重、分类、定级 | 范围 → 走查 → 汇总 → 裁定 → 跟踪 | 多角色；意见汇总回流；一轮接一轮 |
 | [`scrum`](examples/scrum) | 官方 | 团队每周的进度地图、汇报与纪要，一条流程一直用 | 建团队 → 目标 → 进度 → 汇报 → 纪要 | 常驻流程；更早版本的意见带进回合 |
 | [`ai-short`](examples/ai-short) | 官方 | 从一段梗概到成片的短片流程 | 剧本 → 角色 → 静帧 → 镜头 → 剪辑 | 阶段间按镜头 id 贯通 |
+| [`video`](examples/video) | 官方 | 一句话做一条短视频：剧本、分镜、渲染成片 | 剧本 → 分镜 → 渲染 | 镜头表与音视频查看器；分镜改了成片自动重渲 |
 | [`visual`](examples/visual) | 示例 | 一句话需求出三版 PPT、海报或信息图，挑一版再导出 | 写需求 → 出三版 → 定稿 → 导出 | 扇出多版、人挑一版；Agent 插件与环境 |
 | [`compliance`](examples/compliance) | 示例 | 营销文案合规评审，法务看合规清单 | 起草 | 外部产物；按角色给面板 |
 | [`coverage`](examples/coverage) | 示例 | 从起草、评审到定稿导入与外部检查 | 需求 → 起草 → 评审 → 定稿 → 外部检查 | 意见由提出人确认；带截止时间的外部检查 |
 | [`aitutor-tool`](examples/aitutor-tool) | 示例 | 教具生产链路：提需到回填，对接业务仓库 | 需求 → 规格 → … → 发布 → 回填 | 产物进目标仓库；issue 触发；跑 CI |
 | [`launch-video`](examples/launch-video) | 示例 | 六阶段宣传视频，主视觉两人挑中同一版才定 | 脚本 → 分镜 → 主视觉 → 配音 → 成片 → 配乐 | 多人挑选；阶段级专职 Agent |
+| [`illustration`](examples/illustration) | 示例 | 三版色调概念稿挑一版，再出主视觉 | 概念稿 → 主视觉 | 候选网格里挑一版；图上框选提意见 |
 
 ## 想做什么，看哪个
 
@@ -87,6 +89,7 @@ band check ~/my-workshop
 | 多人多角色、意见汇总 | [`web-app-walk`](examples/web-app-walk) |
 | 一次出几版、让人挑 | [`visual`](examples/visual) |
 | 产物放在 Band 之外（外部文档、目标仓库） | [`compliance`](examples/compliance)、[`aitutor-tool`](examples/aitutor-tool) |
+| 上游改了，下游自动重做 | [`video/band/workshop.yaml`](examples/video/band/workshop.yaml) 的 `onUpstreamChange` |
 | 写本地调试用的夹具 | 任一工坊的 `band/dev/` |
 
 ## 一个工坊长什么样
