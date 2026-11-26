@@ -1,0 +1,84 @@
+{
+  "bandCli": "0.2.11",
+  "npm": {
+    "version": "11.21.2",
+    "integrity": "sha512-7HPApk+AflMUavSseL1Pm6CnYqMIHk53x+KmuhqmTDqPkjPMgxIpTPcTqsE91EKNw4gFBJV9fnXiSdGm1DXq9A=="
+  },
+  "units": [
+    {
+      "type": "example",
+      "id": "ai-short",
+      "dir": "examples/ai-short"
+    },
+    {
+      "type": "example",
+      "id": "aitutor-tool",
+      "dir": "examples/aitutor-tool"
+    },
+    {
+      "type": "example",
+      "id": "analysis",
+      "dir": "examples/analysis"
+    },
+    {
+      "type": "example",
+      "id": "compliance",
+      "dir": "examples/compliance"
+    },
+    {
+      "type": "example",
+      "id": "content-review",
+      "dir": "examples/content-review"
+    },
+    {
+      "type": "example",
+      "id": "coverage",
+      "dir": "examples/coverage"
+    },
+    {
+      "type": "example",
+      "id": "doc-writing",
+      "dir": "examples/doc-writing"
+    },
+    {
+      "type": "example",
+      "id": "illustration",
+      "dir": "examples/illustration"
+    },
+    {
+      "type": "example",
+      "id": "launch-video",
+      "dir": "examples/launch-video"
+    },
+    {
+      "type": "example",
+      "id": "scrum",
+      "dir": "examples/scrum"
+    },
+    {
+      "type": "example",
+      "id": "teaching-tool",
+      "dir": "examples/teaching-tool"
+    },
+    {
+      "type": "example",
+      "id": "video",
+      "dir": "examples/video"
+    },
+    {
+      "type": "example",
+      "id": "visual",
+      "dir": "examples/visual"
+    },
+    {
+      "type": "example",
+      "id": "web-app-walk",
+      "dir": "examples/web-app-walk"
+    },
+    {
+      "type": "example",
+      "id": "web-page",
+      "dir": "examples/web-page"
+    }
+  ]
+}
