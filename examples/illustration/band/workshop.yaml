@@ -1,0 +1,30 @@
+# 插画工坊：Rondo 先出三版色调概念稿，美术指导在候选网格里选一版（门禁 per: pick，其余标「不用了」）；
+# 再按选中的那版出主视觉，美术指导在图上框选提意见、批准（图片评审用官方查看器 viewer-image）。
+icon: genre:pop
+artifactTypes:
+  concept: { label: 概念稿, storage: store }
+  keyart: { label: 主视觉, storage: store }
+roles:
+  art-director: { label: 美术指导, permissions: [comment, submit-change, confirm, approve] }
+  illustrator: { label: 插画师, permissions: [comment, submit-change, confirm] }
+workflows:
+  poster:
+    stages:
+      concept:
+        label: 概念稿
+        kind: agent
+        produces: concept
+        fanOut: 3
+        gate: { approveBy: [art-director], per: pick }
+      keyart:
+        label: 主视觉
+        kind: agent
+        needs: [concept]
+        produces: keyart
+        gate: { approveBy: [art-director] }
+views:
+  layout: custom
+  panels: { left: [stages, artifacts], right: [threads] }
+  artifactTypes:
+    concept: { viewer: image, anchors: [region] }
+    keyart: { viewer: image, anchors: [region] }

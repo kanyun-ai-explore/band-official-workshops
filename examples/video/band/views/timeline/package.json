@@ -1,0 +1,11 @@
+{
+  "name": "@video/timeline",
+  "version": "0.1.0",
+  "private": true,
+  "description": "时间轴",
+  "type": "module",
+  "peerDependencies": {
+    "@kanyun-ai-infra/band-plugin-sdk": "^3.0.0",
+    "@kanyun-ai-infra/band-project": "*"
+  }
+}

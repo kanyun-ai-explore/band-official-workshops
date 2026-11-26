@@ -1,0 +1,67 @@
+requiresInput: true
+# 视频工坊（剧本 → 分镜 → 成片）：分镜用官方镜头表查看器（viewer-storyboard），成片用官方音视频查看器。
+icon: genre:electronic
+# 使用说明：用户文档站里这个工坊的那一页（工坊详情与新建项目页给入口，用户指引的「了解更多」也指它）。
+docs: /docs/use/video
+# 新建项目表单「要做什么」框里的示例：写这句，界面写成「比如「…」」。
+needExample: 做一条 30 秒的竖屏短视频，介绍怎么用分数圆盘讲二分之一
+# 模型用建项目人自己的模型配置（官方工坊也不用平台 key）；名下没有就建不了项目，不回落到平台 key。
+userModelKey: require
+# 视频工坊的 Rondo 装媒体与发布视频两个插件，用带 ffmpeg、chromium、中文字体的 band-video 环境。
+agents:
+  rondo:
+    plugins:
+      "@kanyun-ai-infra/agent-band-media": "*"
+      "@kanyun-ai-infra/agent-launch-video": "*"
+    environment: band-video
+# 视频工坊没有代码：产物都只进 Band 存储（缺省 storage: store），不写目标仓库。
+artifactTypes:
+  script: { label: 剧本 }
+  storyboard: { label: 分镜 }
+  cut: { label: 成片 }
+roles:
+  director: { label: 导演, permissions: [comment, submit-change, confirm, approve] }
+  writer: { label: 编剧, permissions: [comment, submit-change, confirm] }
+workflows:
+  video:
+    stages:
+      script:
+        label: 剧本
+        kind: agent
+        produces: script
+        gate: { approveBy: [director] }
+        # 用户文档写「视频的第一版一般一到四分钟」（走查实测 2.7 分钟是自由创作，这里按文档给）
+        estimate: { minutes: [1, 4] }
+      storyboard:
+        label: 分镜
+        kind: agent
+        needs: ['script:script']
+        produces: storyboard
+        gate: { approveBy: [director] }
+      render:
+        label: 渲染
+        kind: agent
+        needs: ['storyboard:storyboard']
+        produces: cut
+        gate: { approveBy: [director] }
+        # 成片完全由分镜派生：分镜批准新版后旧成片没用了，自动按新分镜重渲。
+        # 代价：分镜每批准一次新版就自动渲染一次（约 5–10 分钟，有模型与渲染成本）；不想要这一轮可在队列里停下。
+        onUpstreamChange: regenerate
+        # 渲染是整条流程里最慢的一步（走查里成片那一版等了十来分钟）
+        estimate: { minutes: [3, 10] }
+# 布局：左栏流程（含门禁）与产物列表、主区查看器、右栏「意见 / 动态」，就是 flow 预设
+# （board 留给扇出看板、实体看板）。镜头表是分镜产物的主区查看器（官方
+# viewer-storyboard，原来的工坊自带分镜墙已迁过去）；看成片时音视频查看器工具栏上「分镜」打开停靠位，按成片的出处取分镜、
+# 和播放器联动。
+views:
+  layout: flow
+  panels:
+    right: [{ threads: { filterBy: entity } }, activity, turn-trace]
+  artifactTypes:
+    script: { viewer: text, anchors: [text-range], edit: true }
+    storyboard: { viewer: shots, anchors: [timecode, shot] }
+    cut: { viewer: media, anchors: [timecode] }
+  # 时间轴不再摆进页面（原型没有底部时间轴），插件仍列在这里：老项目钉住的旧版 views 引用它。
+  # 已发布的老快照按各自的插件锁装载工坊插件（含迁走前的分镜墙），不靠这里的定义
+  plugins:
+    - ./views/timeline

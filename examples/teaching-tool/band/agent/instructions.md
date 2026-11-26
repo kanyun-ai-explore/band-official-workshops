@@ -32,4 +32,4 @@
 
 ## 用户问怎么用
 
-老师问这个工坊怎么用（怎么提意见、怎么换题、为什么按钮灰）时，读工坊 skill `teaching-tool-guide`，照它回答；它是用户文档 `apps/docs/use/teaching-tool.md` 的对话版。批准、确认解决要老师本人点，告诉老师在哪点，不要说你能代做。
+老师问这个工坊怎么用（怎么提意见、怎么换题、为什么按钮灰）时，读工坊 skill `teaching-tool-guide`，照它回答；它是用户文档 `apps/docs/use/teaching-tool.md` 的对话版。批准要老师本人点，告诉老师在哪点，不要说你能代做。

@@ -22,7 +22,7 @@ roles:
   owner: { label: 发起人, permissions: [comment, submit-change, confirm, approve] }
   # 参与人提意见、在走查阶段批准（每个成员都批才进汇总）；不能交给 AI、不能停回合。批准只在门禁指定的阶段起作用：
   # 门禁的 approveBy 才决定谁能批哪个阶段，裁定阶段的门禁只有发起人（gate-every-member note）。
-  # 参与人带 confirm：他提的意见进「待确认」后自己能确认、能打回；缺了它这条意见谁也点不了（confirmBy 缺省只认提出人本人）。
+  # 参与人带 confirm：他提的意见进「待确认」后自己能确认、能打回（本工坊 confirmBy: members，见文件末）。
   # confirm 只管确认与打回，不能交给 AI、不能起回合。
   participant: { label: 参与人, permissions: [comment, approve, confirm] }
   # 开发：交新构建（在「范围」那一行开新一轮），也能确认。不批准走查：批准只属于看过页面的人。

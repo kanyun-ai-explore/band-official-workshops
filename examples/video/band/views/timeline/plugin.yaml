@@ -1,0 +1,6 @@
+# 时间轴：镜头按时长排成一条。跟镜头表共享选中（镜头 ↔ 时间点），意见挂在内置 timecode 锚点上。
+entry: ./index.ts
+contributes:
+  - slot: "@kanyun-ai-infra/band-project/panels"
+    id: timeline
+    title: 时间轴

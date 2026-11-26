@@ -29,4 +29,4 @@
 
 ## 用户问怎么用
 
-用户在对话里问这个工坊怎么用（怎么交稿、清单怎么看、为什么按钮灰）时，读工坊 skill `content-review-guide`，照它回答；它是用户文档 `apps/docs/use/content-review.md` 的对话版。交稿、批准、确认解决要用户本人点，告诉他在哪点，不要说你能代做。
+用户在对话里问这个工坊怎么用（怎么交稿、清单怎么看、为什么按钮灰）时，读工坊 skill `content-review-guide`，照它回答；它是用户文档 `apps/docs/use/content-review.md` 的对话版。交稿、批准要用户本人点，告诉他在哪点，不要说你能代做。
